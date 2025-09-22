@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario de Probabilidad</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            color: #333;
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        h1 {
+            text-align: center;
+            color: #4a69bd;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        .question {
+            margin-bottom: 40px;
+            padding: 20px;
+            border-radius: 12px;
+            background-color: #f8f9fa;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .question h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .question h3 .emoji {
+            margin-right: 10px;
+            font-size: 24px;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .option-btn {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(145deg, #f0f0f0, #e6e6e6);
+            box-shadow: 4px 4px 8px #d1d1d1, -4px -4px 8px #ffffff;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+        }
+        .option-btn:hover {
+            background: linear-gradient(145deg, #e6e6e6, #f0f0f0);
+            transform: translateY(-2px);
+        }
+        .correct {
+            background: linear-gradient(145deg, #a8e063, #56ab2f) !important;
+            color: white !important;
+        }
+        .incorrect {
+            background: linear-gradient(145deg, #ff7e5f, #feb47b) !important;
+            color: white !important;
+        }
+        .option-letter {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            background-color: #4a69bd;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        .selected {
+            background: #4a69bd !important;
+            color: white !important;
+        }
+        .check-answer-btn {
+            display: block;
+            width: 200px;
+            margin: 20px auto 10px;
+            padding: 12px 15px;
+            background-color: #4a69bd;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .check-answer-btn:hover {
+            background-color: #3498db;
+            transform: translateY(-2px);
+        }
+        .solution-btn {
+            display: block;
+            width: 200px;
+            margin: 5px auto;
+            padding: 12px 15px;
+            background-color: #f39c12;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .solution-btn:hover {
+            background-color: #e67e22;
+            transform: translateY(-2px);
+        }
+        .hidden {
+            display: none;
+        }
+        .solution {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e8f4f8;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+        .correct-text {
+            font-weight: bold;
+            color: #27ae60;
+        }
+        .score-container {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+        .score {
+            font-size: 24px;
+            font-weight: bold;
+            color: #f1c40f;
+        }
+        .feedback {
+            margin-top: 10px;
+            font-weight: bold;
+            text-align: center;
+            padding: 8px;
+            border-radius: 8px;
+        }
+        .feedback.success {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: #27ae60;
+        }
+        .feedback.partial {
+            background-color: rgba(243, 156, 18, 0.2);
+            color: #f39c12;
+        }
+        .feedback.incorrect {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="score-container">
+            <h2>Puntuación: <span id="score">0</span> / 10</h2>
+        </div>
+        
+        <h1>🎲 Cuestionario de Probabilidad: Regla de Laplace y Propiedades de Conjuntos 🎲</h1>
+        
+        <div class="question" id="q1" data-correct="c,d">
+            <h3><span class="emoji">🎯</span> Pregunta 1</h3>
+            <p>En una urna hay 8 bolas rojas, 5 bolas azules y 7 bolas verdes. Si extraemos una bola al azar, ¿cuál es la probabilidad de que sea roja?</p>
+            <div class="options">
+                <button class="option-btn" data-option="a"><span class="option-letter">A</span> 1/3</button>
+                <button class="option-btn" data-option="b"><span class="option-letter">B</span> 8/15</button>
+                <button class="option-btn" data-option="c"><span class="option-letter">C</span> 8/20</button>
+                <button class="option-btn" data-option="d"><span class="option-letter">D</span> 2/5</button>
+                <button class="option-btn" data-option="e"><span class="option-letter">E</span> 4/9</button>
+                <button class="option-btn" data-option="f"><span class="option-letter">F</span> 8/13</button>
+            </div>
+            <button class="check-answer-btn">Comprobar respuesta</button>
+            <button class="solution-btn hidden">Ver solución</button>
+            <div class="solution hidden">
+                <p>Las soluciones correctas son: <span class="correct-text">C) 8/20</span> y <span class="correct-text">D) 2/5</span></p>
+                <p>Aplicando la regla de Laplace: P(roja) = casos favorables / casos posibles = 8 / (8+5+7) = 8/20 = 2/5</p>
+            </div>
+        </div>
+        
+        <div class="question" id="q2" data-correct="a">
+            <h3><span class="emoji">🎲</span> Pregunta 2</h3>
+            <p>Se lanza un dado de 6 caras equilibrado. ¿Cuál es la probabilidad de obtener un número par?</p>
+            <div class="options">
+                <button class="option-btn" data-option="a"><span class="option-letter">A</span> 1/2</button>
+                <button class="option-btn" data-option="b"><span class="option-letter">B</span> 1/3</button>
+                <button class="option-btn" data-option="c"><span class="option-letter">C</span> 2/3</button>
+                <button class="option-btn" data-option="d"><span class="option-letter">D</span> 1/6</button>
+                <button class="option-btn" data-option="e"><span class="option-letter">E</span> 3/5</button>
+                <button class="option-btn" data-option="f"><span class="option-letter">F</span> 5/6</button>
+            </div>
+            <button class="check-answer-btn">Comprobar respuesta</button>
+            <button class="solution-btn hidden">Ver solución</button>
+            <div class="solution hidden">
+                <p>La solución correcta es: <span class="correct-text">A) 1/2</span></p>
+                <p>Los números pares en un dado de 6 caras son: 2, 4, 6 (3 casos favorables).<br>
+                P(número par) = casos favorables / casos posibles = 3/6 = 1/2</p>
+            </div>
+        </div>
+        
+        <div class="question" id="q3" data-correct="b,f">
+            <h3><span class="emoji">🃏</span> Pregunta 3</h3>
+            <p>De una baraja española de 40 cartas, se extrae una carta al azar. ¿Cuál es la probabilidad de obtener una figura (sota, caballo o rey)?</p>
+            <div class="options">
+                <button class="option-btn" data-option="a"><span class="option-letter">A</span> 1/10</button>
+                <button class="option-btn" data-option="b"><span class="option-letter">B</span> 3/10</button>
+                <button class="option-btn" data-option="c"><span class="option-letter">C</span> 1/4</button>
+                <button class="option-btn" data-option="d"><span class="option-letter">D</span> 3/8</button>
+                <button class="option-btn" data-option="e"><span class="option-letter">E</span> 3/40</button>
+                <button class="option-btn" data-option="f"><span class="option-letter">F</span> 12/40</button>
+            </div>
+            <button class="check-answer-btn">Comprobar respuesta</button>
+            <button class="solution-btn hidden">Ver solución</button>
+            <div class="solution hidden">
+                <p>Las soluciones correctas son: <span class="correct-text">B) 3/10</span> y <span class="correct-text">F) 12/40</span></p>
+                <p>En la baraja española hay 3 figuras por cada uno de los 4 palos, en total 12 figuras.<br>
+                P(figura) = casos favorables / casos posibles = 12/40 = 3/10</p>
+            </div>
+        </div>
+        
+        <div class="question" id="q4" data-correct="a,d">
+            <h3><span class="emoji">🎯</span> Pregunta 4</h3>
+            <p>En una urna hay 10 bolas numeradas del 1 al 10. Si extraemos una bola al azar, ¿cuál es la probabilidad de obtener un número primo?</p>
+            <div class="options">
+                <button class="option-btn" data-option="a"><span class="option-letter">A</span> 2/5</button>
+                <button class="option-btn" data-option="b"><span class="option-letter">B</span> 1/2</button>
+                <button class="option-btn" data-option="c"><span class="option-letter">C</span> 3/10</button>
+                <button class="option-btn" data-option="d"><span class="option-letter">D</span> 4/10</button>
+                <button class="option-btn" data-option="e"><span class="option-letter">E</span> 3/5</button>
+                <button class="option-btn" data-option="f"><span class="option-letter">F</span> 7/10</button>
+            </div>
+            <button class="check-answer-btn">Comprobar respuesta</button>
+            <button class="solution-btn hidden">Ver solución</button>
+            <div class="solution hidden">
+                <p>Las soluciones correctas son: <span class="correct-text">A) 2/5</span> y <span class="correct-text">D) 4/10</span></p>
+                <p>Los números primos entre 1 y 10 son: 2, 3, 5, 7 (4 casos favorables).<br>
+                P(primo) = casos favorables / casos posibles = 4/10 = 2/5</p>
+            </div>
+        </div>
+        
+        <div class="question" id="q5" data-correct="d">
+            <h3><span class="emoji">📊</span> Pregunta 5</h3>
+            <p>Se lanza un dado de 6 caras. Sean los eventos A = {obtener un número par} y B = {obtener un número mayor que 3}. ¿Cuál es la probabilidad de P(A ∪ B)?</p>
+            <div class="options">
+                <button class="option-btn" data-option="a"><span class="option-letter">A</span> 1/6</button>
+                <button class="option-btn" data-option="b"><span class="option-letter">B</span> 1/3</button>
+                <button class="option-btn" data-option="c"><span class="option-letter">C</span> 1/2</button>
+                <button class="option-btn" data-option="d"><span class="option-letter">D</span> 2/3</button>
+                <button class="option-btn" data-option="e"><span class="option-letter">E</span> 5/6</button>
+                <button class="option-btn" data-option="f"><span class="option-letter">F</span> 1</button>
+            </div>
+            <button class="check-answer-btn">Comprobar respuesta</button>
+            <button class="solution-btn hidden">Ver solución</button>
+            <div class="solution hidden">
+                <p>La solución correcta es: <span class="correct-text">D) 2/3</span></p>
+                <p>A = {2, 4, 6}<br>
+                B = {4, 5, 6}<br>
+                A ∪ B = {2, 4, 5, 6} (4 casos favorables)<br>
+                P(A ∪ B) = casos favorables / casos posibles = 4/6 = 2/3</p>
+            </div>
+        </div>
+        
+        <div class="question" id="q6" data-correct="c">
+            <h3><span class="emoji">🧩</span> Pregunta 6</h3>
+            <p>En un grupo de 30 estudiantes, 16 estudian matemáticas y 14 estudian física. Si 8 estudian ambas asignaturas, ¿cuál es la probabilidad de elegir al azar un estudiante que estudie matemáticas o física?</p>
+            <div class="options">
+                <button class="option-btn" data-option="a"><span class="option-letter">A</span> 8/30</button>
+                <button class="option-btn" data-option="b"><span class="option-letter">B</span> 16/30</button>
+                <button class="option-btn" data-option="c"><span class="option-letter">C</span> 22/30</button>
+                <button class="option-btn" data-option="d"><span class="option-letter">D</span> 24/30</button>
+                <button class="option-btn" data-option="e"><span class="option-letter">E</span> 30/30</button>
+                <button class="option-btn" data-option="f"><span class="option-letter">F</span> 14/30</button>
+            </div>
+            <button class="check-answer-btn">Comprobar respuesta</button>
+            <button class="solution-btn hidden">Ver solución</button>
+            <div class="solution hidden">
+                <p>La solución correcta es: <span class="correct-text">C) 22/30</span></p>
+                <p>Aplicando la fórmula para la unión de conjuntos:<br>
+                n(A ∪ B) = n(A) + n(B) - n(A ∩ B) = 16 + 14 - 8 = 22<br>
+                P(matemáticas o física) = 22/30 = 11/15</p>
+            </div>
+        </div>
+        
+        <div class="question" id="q7" data-correct="d">
+            <h3><span class="emoji">🧪</span> Pregunta 7</h3>
+            <p>Aplicando las leyes de Morgan, si A y B son eventos, ¿cuál es la expresión correcta para el complemento de (A ∩ B)?</p>
+            <div class="options">
+                <button class="option-btn" data-option="a"><span class="option-letter">A</span> A' ∩ B'</button>
+                <button class="option-btn" data-option="b"><span class="option-letter">B</span> (A')'</button>
+                <button class="option-btn" data-option="c"><span class="option-letter">C</span> A' ∪ A</button>
+                <button class="option-btn" data-option="d"><span class="option-letter">D</span> A' ∪ B'</button>
+                <button class="option-btn" data-option="e"><span class="option-letter">E</span> (A ∪ B)'</button>
+                <button class="option-btn" data-option="f"><span class="option-letter">F</span> A ∩ B'</button>
+            </div>
+            <button class="check-answer-btn">Comprobar respuesta</button>
+            <button class="solution-btn hidden">Ver solución</button>
+            <div class="solution hidden">
+                <p>La solución correcta es: <span class="correct-text">D) A' ∪ B'</span></p>
+                <p>Según las leyes de Morgan:<br>
+                (A ∩ B)' = A' ∪ B'<br><br>
+                Es decir, el complemento de una intersección es igual a la unión de los complementos. Esta es una de las leyes fundamentales de Morgan en teoría de conjuntos y probabilidad.</p>
+            </div>
+        </div>
+
+        <div class="question" id="q8" data-correct="a">
+            <h3><span class="emoji">🔢</span> Pregunta 8</h3>
+            <p>Si A y B son eventos con P(A) = 0,5 y P(B) = 0,6 y P(A ∩ B) = 0,3, ¿cuál es P(A ∪ B)?</p>
+            <div class="options">
+                <button class="option-btn" data-option="a"><span class="option-letter">A</span> 0,8</button>
+                <button class="option-btn" data-option="b"><span class="option-letter">B</span> 0,5</button>
+                <button class="option-btn" data-option="c"><span class="option-letter">C</span> 0,7</button>
+                <button class="option-btn" data-option="d"><span class="option-letter">D</span> 1,1</button>
+                <button class="option-btn" data-option="e"><span class="option-letter">E</span> 0,9</button>
+                <button class="option-btn" data-option="f"><span class="option-letter">F</span> 0,2</button>
+            </div>
+            <button class="check-answer-btn">Comprobar respuesta</button>
+            <button class="solution-btn hidden">Ver solución</button>
+            <div class="solution hidden">
+                <p>La solución correcta es: <span class="correct-text">A) 0,8</span></p>
+                <p>Usando la fórmula de la probabilidad de la unión:<br>
+                P(A ∪ B) = P(A) + P(B) - P(A ∩ B) = 0,5 + 0,6 - 0,3 = 0,8</p>
+            </div>
+        </div>
+
+        <div class="question" id="q9" data-correct="e,f">
+            <h3><span class="emoji">🎨</span> Pregunta 9</h3>
+            <p>En una clase de 35 estudiantes, 20 son chicas y 15 son chicos. Se sabe que 12 chicas y 8 chicos usan gafas. Si se elige un estudiante al azar, ¿cuál es la probabilidad de que sea chica o use gafas?</p>
+            <div class="options">
+                <button class="option-btn" data-option="a"><span class="option-letter">A</span> 20/35</button>
+                <button class="option-btn" data-option="b"><span class="option-letter">B</span> 24/35</button>
+                <button class="option-btn" data-option="c"><span class="option-letter">C</span> 32/35</button>
+                <button class="option-btn" data-option="d"><span class="option-letter">D</span> 40/35</button>
+                <button class="option-btn" data-option="e"><span class="option-letter">E</span> 28/35</button>
+                <button class="option-btn" data-option="f"><span class="option-letter">F</span> 4/7</button>
+            </div>
+            <button class="check-answer-btn">Comprobar respuesta</button>
+            <button class="solution-btn hidden">Ver solución</button>
+            <div class="solution hidden">
+                <p>Las soluciones correctas son: <span class="correct-text">E) 28/35</span> y <span class="correct-text">F) 4/7</span></p>
+                <p>P(chica o gafas) = P(chica) + P(gafas) - P(chica ∩ gafas)<br>
+                = 20/35 + (12+8)/35 - 12/35 = 20/35 + 20/35 - 12/35 = 28/35 = 4/7</p>
+            </div>
+        </div>
+        
+        <div class="question" id="q10" data-correct="c">
+            <h3><span class="emoji">🔄</span> Pregunta 10</h3>
+            <p>Utilizando las leyes de Morgan, ¿cuál es el complemento del evento "obtener un número par o mayor que 4" al lanzar un dado?</p>
+            <div class="options">
+                <button class="option-btn" data-option="a"><span class="option-letter">A</span> {1, 3, 5}</button>
+                <button class="option-btn" data-option="b"><span class="option-letter">B</span> {1, 2, 3, 4}</button>
+                <button class="option-btn" data-option="c"><span class="option-letter">C</span> {1, 3}</button>
+                <button class="option-btn" data-option="d"><span class="option-letter">D</span> {1, 2, 3}</button>
+                <button class="option-btn" data-option="e"><span class="option-letter">E</span> {2, 4, 5, 6}</button>
+                <button class="option-btn" data-option="f"><span class="option-letter">F</span> {1}</button>
+            </div>
+            <button class="check-answer-btn">Comprobar respuesta</button>
+            <button class="solution-btn hidden">Ver solución</button>
+            <div class="solution hidden">
+                <p>La solución correcta es: <span class="correct-text">C) {1, 3}</span></p>
+                <p>El evento "obtener un número par o mayor que 4" es A ∪ B, donde:<br>
+                A = {2, 4, 6} (números pares)<br>
+                B = {5, 6} (números mayores que 4)<br>
+                A ∪ B = {2, 4, 5, 6}<br><br>
+                Por la ley de Morgan: (A ∪ B)' = A' ∩ B'<br>
+                A' = {1, 3, 5} (números impares)<br>
+                B' = {1, 2, 3, 4} (números menores o iguales a 4)<br>
+                A' ∩ B' = {1, 3} (números que son impares Y menores o iguales a 4)</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Esperar a que todo el DOM esté cargado
+        window.onload = function() {
+            // Variables
+            var score = 0;
+            var scoreDisplay = document.getElementById('score');
+            
+            // Ocultar todos los botones de solución inicialmente
+            var solutionButtons = document.querySelectorAll('.solution-btn');
+            for (var i = 0; i < solutionButtons.length; i++) {
+                solutionButtons[i].style.display = 'none';
+            }
+            
+            // Función para manejar selección de opciones
+            function handleOptionClick() {
+                // Verificar si la pregunta ya ha sido respondida
+                var question = this.parentNode.parentNode;
+                if (question.querySelector('.correct') || question.querySelector('.incorrect')) {
+                    return;
+                }
+                
+                // Alternar la clase 'selected'
+                if (this.classList.contains('selected')) {
+                    this.classList.remove('selected');
+                } else {
+                    this.classList.add('selected');
+                }
+            }
+            
+            // Añadir event listeners a todas las opciones
+            var optionButtons = document.querySelectorAll('.option-btn');
+            for (var i = 0; i < optionButtons.length; i++) {
+                optionButtons[i].onclick = handleOptionClick;
+            }
+            
+            // Función para verificar respuestas
+            function checkAnswer() {
+                var question = this.parentNode;
+                var correctOptions = question.getAttribute('data-correct').split(',');
+                var selectedOptions = [];
+                var questionOptions = question.querySelectorAll('.option-btn');
+                
+                // Obtener todas las opciones seleccionadas
+                for (var i = 0; i < questionOptions.length; i++) {
+                    if (questionOptions[i].classList.contains('selected')) {
+                        selectedOptions.push(questionOptions[i].getAttribute('data-option'));
+                    }
+                }
+                
+                // Verificar si hay alguna seleccionada
+                if (selectedOptions.length === 0) {
+                    alert('Por favor selecciona al menos una respuesta.');
+                    return;
+                }
+                
+                // Comprobar si todas las seleccionadas son correctas
+                var allCorrect = true;
+                for (var i = 0; i < selectedOptions.length; i++) {
+                    if (correctOptions.indexOf(selectedOptions[i]) === -1) {
+                        allCorrect = false;
+                        break;
+                    }
+                }
+                
+                // Comprobar si todas las correctas están seleccionadas
+                var allSelected = true;
+                for (var i = 0; i < correctOptions.length; i++) {
+                    if (selectedOptions.indexOf(correctOptions[i]) === -1) {
+                        allSelected = false;
+                        break;
+                    }
+                }
+                
+                // Aplicar clases a las opciones
+                for (var i = 0; i < questionOptions.length; i++) {
+                    var option = questionOptions[i].getAttribute('data-option');
+                    
+                    if (questionOptions[i].classList.contains('selected')) {
+                        if (correctOptions.indexOf(option) !== -1) {
+                            questionOptions[i].classList.add('correct');
+                        } else {
+                            questionOptions[i].classList.add('incorrect');
+                        }
+                    } else if (correctOptions.indexOf(option) !== -1) {
+                        // Mostrar las opciones correctas no seleccionadas
+                        questionOptions[i].classList.add('correct');
+                    }
+                    
+                    // Desactivar botones
+                    questionOptions[i].disabled = true;
+                }
+                
+                // Crear elemento de retroalimentación
+                var feedback = document.createElement('div');
+                feedback.className = 'feedback';
+                
+                // Añadir texto y clase según el resultado
+                if (allCorrect && allSelected) {
+                    feedback.textContent = '¡Respuesta correcta! 👍';
+                    feedback.classList.add('success');
+                    score++;
+                    scoreDisplay.textContent = score;
+                } else if (allCorrect && !allSelected) {
+                    feedback.textContent = '¡Parcialmente correcta! Te faltaron algunas opciones. 🤔';
+                    feedback.classList.add('partial');
+                    score += 0.5;
+                    scoreDisplay.textContent = score;
+                } else {
+                    feedback.textContent = 'Respuesta incorrecta. Revisa la solución. 📚';
+                    feedback.classList.add('incorrect');
+                }
+                
+                // Insertar la retroalimentación
+                this.insertAdjacentElement('afterend', feedback);
+                
+                // Ocultar botón de comprobar
+                this.style.display = 'none';
+                
+                // Mostrar botón de solución
+                var solutionBtn = question.querySelector('.solution-btn');
+                solutionBtn.style.display = 'block';
+            }
+            
+            // Añadir event listeners a todos los botones de comprobar
+            var checkButtons = document.querySelectorAll('.check-answer-btn');
+            for (var i = 0; i < checkButtons.length; i++) {
+                checkButtons[i].onclick = checkAnswer;
+            }
+            
+            // Función para mostrar/ocultar soluciones
+            function toggleSolution() {
+                var solution = this.nextElementSibling;
+                if (solution.classList.contains('hidden')) {
+                    solution.classList.remove('hidden');
+                    this.textContent = 'Ocultar solución';
+                } else {
+                    solution.classList.add('hidden');
+                    this.textContent = 'Ver solución';
+                }
+            }
+            
+            // Añadir event listeners a todos los botones de solución
+            for (var i = 0; i < solutionButtons.length; i++) {
+                solutionButtons[i].onclick = toggleSolution;
+            }
+        };
+    </script>
+</body>
+</html>
